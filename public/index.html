@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR-Code Scanner</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-50">
+  <div class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg">
+      <div class="max-w-4xl mx-auto px-4 py-4">
+        <h1 class="text-2xl font-bold flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          QR-Code Scanner
+        </h1>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 py-6 px-4">
+      <div class="max-w-md mx-auto space-y-6">
+        
+        <!-- Security Info Banner -->
+        <div id="securityBanner" class="alert alert-info">
+          <h6 class="alert-title">ℹ️ Informasi Keamanan</h6>
+          <p class="text-sm">Aplikasi ini menggunakan <strong>HTTPS</strong> untuk keamanan akses kamera. Jika mengakses dari HP, pastikan menggunakan HTTPS dan terima certificate warning.</p>
+          <button type="button" class="mt-2 text-xs underline hover:no-underline" onclick="this.parentElement.style.display='none'">Tutup</button>
+        </div>
+
+        <!-- Scanner Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Scan QR-Code</h2>
+            <p class="card-description">Arahkan kamera ke QR code yang berisi kode barang</p>
+          </div>
+          
+          <div class="card-content">
+            <div id="scannerContainer" class="scanner-container mb-4">
+              <video id="video" playsinline class="w-full" style="display: none;"></video>
+              <div id="cameraPlaceholder" class="text-center text-white">
+                <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <p class="text-sm opacity-75">Kamera akan tampil di sini</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <button id="startScanBtn" class="btn btn-primary w-full">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Mulai Scan
+              </button>
+              <button id="stopScanBtn" class="btn btn-secondary w-full hidden">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Hentikan Scan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Card Result -->
+        <div id="resultSection" class="hidden card animate-slide-in-up">
+          <div class="card-header flex items-start justify-between">
+            <div class="flex-1">
+              <h2 class="card-title" id="namaBarang"></h2>
+              <p class="card-description" id="kodeBarang"></p>
+            </div>
+            <button id="closeResultBtn" class="btn btn-outline btn-sm ml-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="card-content space-y-4">
+            <!-- Merk -->
+            <div class="text-sm text-gray-600">
+              <span class="font-medium text-gray-900" id="merk">-</span>
+            </div>
+
+            <!-- Main Details Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="detail-item">
+                <span class="label">Harga</span>
+                <span class="value" id="harga">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Kondisi</span>
+                <span class="value" id="kondisi">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Lokasi</span>
+                <span class="value" id="lokasi">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Sumber Dana</span>
+                <span class="value" id="sumber_dana">-</span>
+              </div>
+            </div>
+
+            <!-- Additional Details -->
+            <div class="border-t pt-3 space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-600">Tanggal Perolehan:</span>
+                <span class="font-medium" id="tanggal_perolehan">-</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-600">Tahun Anggaran:</span>
+                <span class="font-medium" id="tahun_anggaran">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <button id="scanAgainBtn" class="btn btn-primary flex-1">
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              Scan Lagi
+            </button>
+          </div>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="errorSection" class="alert alert-danger hidden">
+          <h6 class="alert-title">❌ Error</h6>
+          <p class="text-sm" id="errorMessage"></p>
+          <button id="closeErrorBtn" class="mt-2 btn btn-outline btn-sm w-full">Tutup</button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingSection" class="hidden text-center py-8">
+          <div class="flex justify-center mb-4">
+            <div class="spinner-border"></div>
+          </div>
+          <p class="text-gray-600 text-sm">Mencari data barang...</p>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 border-t border-gray-200 mt-8">
+      <div class="max-w-4xl mx-auto px-4 py-4 text-center text-sm text-gray-500">
+        <p>QR Scanner v1.0 • Powered by Node.js + PocketBase</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden Elements -->
+  <input type="hidden" id="scanResult">
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  
+  <!-- Security & Debug Info -->
+  <script>
+    console.log('=== QR Scanner Debug Info ===');
+    console.log('Current URL:', window.location.href);
+    console.log('Protocol:', window.location.protocol);
+    console.log('Host:', window.location.host);
+    console.log('Is HTTPS:', window.location.protocol === 'https:');
+    console.log('User Agent:', navigator.userAgent);
+    console.log('Has mediaDevices:', !!navigator.mediaDevices);
+    console.log('========================');
+    
+    // Show HTTP warning if not using HTTPS
+    if (window.location.protocol !== 'https:' && !window.location.hostname.includes('localhost')) {
+      const banner = document.getElementById('securityBanner');
+      banner.classList.remove('alert-info');
+      banner.classList.add('alert-warning');
+      banner.innerHTML = '<h6 class="alert-title">⚠️ PERINGATAN KEAMANAN</h6>' +
+                         '<p class="text-sm">Aplikasi sedang dijalankan via <strong>HTTP</strong>. Browser modern memblokir akses kamera via HTTP untuk alasan keamanan.</p>' +
+                         '<p class="text-sm mt-2"><strong>Solusi:</strong> Gunakan HTTPS atau akses via localhost untuk menggunakan kamera.</p>' +
+                         '<button type="button" class="mt-2 text-xs underline hover:no-underline" onclick="this.parentElement.style.display=\'none\'">Tutup</button>';
+    }
+  </script>
+  
+  <script src="js/api.js"></script>
+  <script src="js/scanner.js"></script>
+</body>
+</html>
+

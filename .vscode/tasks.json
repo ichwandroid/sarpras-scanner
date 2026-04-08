@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start QR Scanner (dev)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Watch Tailwind CSS",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "watch:css"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Deploy (Production with PM2)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "deploy:pm2"],
+      "isBackground": false,
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Check Production Status",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "status"],
+      "isBackground": false,
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "View Production Logs",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "logs"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Stop Production Server",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "stop"],
+      "isBackground": false,
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Restart Production Server",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "restart"],
+      "isBackground": false,
+      "problemMatcher": [],
+      "group": "build"
+    }
+  ]
+}
